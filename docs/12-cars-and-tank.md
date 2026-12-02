@@ -30,3 +30,7 @@ An AI driver can use `SetControls(go, turn, brake)`.
 - Collisions with trees and other vehicles.
 - Weak spots on the tank: sides and back should have thinner armour.
 - `TankTracks` assumes one tank shape. The number of wheels is fixed.
+
+## Sports car
+- Shape: `Vehicles/SportsCarModel.cs`. Change the tables at the top (width, height, roof) to change the body.
+- `Vehicle.invincible`: no damage. A car with it goes back to land when it falls into deep water.

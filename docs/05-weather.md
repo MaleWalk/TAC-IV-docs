@@ -1,7 +1,9 @@
 # Weather, sky, fog and clouds
 
 ## What it does
-Six kinds of weather: clear, cloudy, overcast, rain, storm and fog. It controls sun, sky, fog, clouds, wind, rain, snow and lightning. Rain turns into snow where it is cold. Press **N** in the game to choose.
+Six kinds of weather: clear, cloudy, overcast, rain, storm and fog. It controls sun, sky, fog, clouds, wind, rain, snow and lightning. Rain turns into snow where it is cold. Press **N** in the game to choose, and to set the **time of day** with a slider.
+
+**Time of day:** `WorldWeather.Hour`, 0 to 24. The sun moves as in Taiwan in February. At night a full moon takes over the one light, with stars, lit windows and street lamps. Time does not move by itself.
 
 **You see further when you are higher.** On the ground in clear weather you see 6 km. Examples in clear weather:
 
