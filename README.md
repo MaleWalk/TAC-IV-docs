@@ -9,7 +9,9 @@ Each document covers one system and answers four questions:
 3. How do I use it in another project?
 4. What can be improved?
 
-This repository holds the documents only. File paths such as `Terrain/Scripts/Ocean.cs` are inside the Unity project's `Assets` folder.
+The Unity project itself is here: **https://github.com/MaleWalk/test-terrain**
+
+File paths such as `Terrain/Scripts/Ocean.cs` are inside the project's `Assets` folder.
 
 ## What you need
 
