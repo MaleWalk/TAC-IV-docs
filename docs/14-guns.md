@@ -1,0 +1,56 @@
+# Guns and turrets
+
+## What it does
+Every bullet is a real moving point that falls with gravity and adds the shooter's speed. It handles hits, explosions, tracers, smoke, dust and sound. Sound arrives late from far away (340 m/s).
+
+## Scripts and shaders
+
+| File | Job |
+|---|---|
+| `Guns.cs` | `Weapon` (numbers), `Trigger` (rounds and reload), `Guns` (bullets and effects) |
+| `GunTurret.cs` | Turns and lifts a barrel towards a point, at limited speed |
+| `VehicleGun.cs` | Connects mouse, camera and turret on a vehicle |
+| `Terrain/Shaders/Effects.shader` | Flashes, smoke, tracers |
+
+The scripts are in `Vehicles`.
+
+## Use it elsewhere
+
+**GunTurret** needs only the `Weapon` class. Make a mount object and a barrel object under it:
+
+```csharp
+turret.Aim(targetPoint, Weapon.AutoCannon, carrierVelocity, Time.deltaTime);
+if (turret.OnTarget) Shoot(turret.Muzzle, turret.Forward);
+```
+
+It already allows for the bullet's fall and your own speed. `CanReach` is false if the target is outside its arc. The turret must have a parent.
+
+**Fire a weapon:**
+
+```csharp
+var trigger = new Trigger(Weapon.Rifle);
+// call every frame while the button is held
+trigger.Pull(from, direction, carrierVelocity, team, owner, muzzle);
+```
+
+Needs one `Guns` object in the scene, with a camera and a material using `Custom/Effects`.
+
+**A new weapon** is one line:
+
+```csharp
+public static Weapon Shotgun => new Weapon { name = "Shotgun", roundsPerMinute = 70, speed = 400, damage = 60, spread = 2f, reload = 3f, magazine = 8 };
+```
+
+**To use `Guns` without this world,** replace:
+- people: `Battle.Soldiers` / `Infantry` → your characters
+- the player: `VehicleSelect.Instance.Current` → your player
+- ground and walls: `CDLODTerrain`, `Solids` → raycasts. The places are the bullet step, `LookPoint` and `Clear`
+- `FloatingOrigin.Shifted`: remove if you do not use it
+
+## What can be improved
+- Air drag: bullets keep their speed now.
+- Armour with thickness and angle, and bullets that bounce off.
+- `VehicleGun` always fires for team 1 and reads the mouse. Split the input off, so computer vehicles can use it.
+- Weapons as assets (ScriptableObjects), so they can be edited without code.
+- Recorded sounds. All sounds are made from noise now.
+- Bullet holes and guided missiles.

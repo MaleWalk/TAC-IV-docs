@@ -1,0 +1,48 @@
+# Speed and VR
+
+VR is **not** built yet. These changes make room for it.
+
+## How it was measured
+- Graphics card: RTX 3070
+- Picture: 4128 × 2208 (about 9.1 million pixels, like two 2064 × 2208 eyes side by side)
+- One camera, camera at eye height, no fighting
+- Time = one whole picture, including waiting for the graphics card
+
+| Place | Before | After | Saved |
+|---|---|---|---|
+| Forest | 14.0 ms | 7.7 ms | 45 % |
+| City | 10.8 ms | 6.7 ms | 38 % |
+| Grassland | 13.1 ms | 7.5 ms | 43 % |
+| 300 m up | 12.2 ms | 7.5 ms | 39 % (and you see twice as far) |
+| 4000 m up | 7.0 ms | 6.7 ms | 4 % (and you see six times as far) |
+
+90 pictures per second need 11.1 ms or less.
+
+**What this does not prove.** Real VR draws from two points of view, so shapes are processed twice. The game's own scripts (about 2–3 ms per frame in the editor), fighting and the headset software also need time. It must be measured again with a headset.
+
+## What changed
+1. **Depth first.** Shapes are drawn once for depth only. After that, only pixels you really see get their colour. Every opaque shader now has a `DepthOnly` pass, and its position is marked `precise` so both passes match exactly.
+2. **Ambient occlusion** uses depth at half size. The extra pass for surface directions is gone.
+3. **Terrain:** hill shadows, cloud shadows, climate and large noise are worked out per corner instead of per pixel. Small noise is skipped when far away.
+4. **Trees:** hidden behind hills = not drawn. Shadow casters that cannot be seen are skipped. Cloud shadow per corner.
+5. **Tree script:** a Burst job picks the squares. It only looks for new squares when you move into another one.
+6. **Clouds:** drawn smaller on very large pictures and smoothed before enlarging.
+7. **Bloom** at quarter size, **soft shadows** at medium.
+
+## Rules when you add things
+- A new opaque shader **must** have a `DepthOnly` pass with exactly the same positions as the colour pass, or it will not appear.
+- Prefer working things out per corner.
+- Use `[branch]` around costly parts that fade with distance.
+
+## Before adding VR
+- Choose **single-pass instanced** drawing. The custom shaders need `UNITY_VERTEX_INPUT_INSTANCE_ID` and stereo macros. The indirect draws (trees, grass) need twice the instance count.
+- Cull trees, grass and terrain with a view that covers **both** eyes.
+- Clouds, the cloud texture and the compute shaders must handle two eyes.
+- Replace IMGUI menus and HUD.
+- MSAA and depth priming do not work together in URP. Choose one.
+
+## More that could be saved
+- Four shadow layers: draw each tree only where needed.
+- Ocean: 28 waves per pixel → textures.
+- Foveated rendering: fewer pixels at the edge of each eye.
+- Replace SMAA by MSAA or TAA after testing.
