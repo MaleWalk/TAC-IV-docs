@@ -38,6 +38,8 @@ Penghu, Green Island and Orchid Island are included. Kinmen and Matsu are outsid
 | `Towns.cs` | Shapes land under roads. `Deck` picks the right level on bridges and in tunnels |
 | `Rivers.cs` | Cuts real rivers |
 | `TownRenderer.cs`, `StructureMeshes.cs` | Draw bridges, pillars, barriers, rails, lamps, signs, tunnels, houses |
+| `CityCull.compute` | Picks the buildings that can be seen, every frame, on the graphics card |
+| `Lamps.shader`, `Lamps.hlsl` | Glow of street lamps, and their light on ground, houses, trees and grass |
 | `Roads.hlsl` | `RealLines`: Taiwan road paint. `TunnelCut`: the hole in the land at a tunnel |
 | `GameFlow.cs` | Map and city choice |
 | `Tools/Taiwan/*.py` | Make the data files |
@@ -51,6 +53,13 @@ Data: `Assets/StreamingAssets/Taiwan`.
 - Pillars stand every 38 m and move aside if a road is below.
 - Slopes: 95 % of motorway pieces are 4 % or less.
 - Signs stand at the exit, 1 km before and 2 km before.
+
+## Street lamps at night
+- `RealRoads.Lamps()` lists lamps near the camera. `TownRenderer` draws them.
+- The glow can be seen to about 22 km. Far away fewer lamps are drawn, but those are brighter.
+- Near the camera, lamps are sorted into squares of 32 m. `LampLight` adds up those in one square. This needs no Unity lights.
+- The 10 nearest lamps are also real spot lights, so they light up vehicles and soldiers.
+- The made-up world has no street lamps.
 
 ## Make the data again
 Python with `numpy scipy numba rasterio osmium pillow`. Put the downloads in `dl/` beside the scripts:
@@ -91,7 +100,8 @@ bool found = Solids.NearestRoad(here, 15000, out var map, out float heading);
 - Every building is a box. Taipei 101 is a stack of boxes.
 - Street markings inside junctions are missing: no crosswalks, arrows or scooter boxes.
 - No railways, MRT, airports, harbour walls or power lines yet.
-- Houses further than 13.5 km away are not drawn.
+- Houses further than 22 km away (less in fog) are not drawn.
+- Near the ground some small edges still shimmer.
 - Native memory for the map is about 0.6 GB (calculated, not measured).
 
 ## Licences

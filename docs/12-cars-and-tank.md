@@ -8,7 +8,8 @@ Keys: W/S = go and brake, A/D = steer, Space = handbrake, F = flip upright.
 ## Scripts
 - `Vehicles/Car.cs`
 - `Vehicles/TankTracks.cs`: moving tracks and road wheels
-- `Vehicles/VehicleModels.cs`: shapes
+- `Vehicles/LandModels.cs`: shapes of the truck and tank, made with `MeshMaker`
+- `Vehicles/VehicleModels.cs`: puts the shapes on the vehicles
 
 Needs: `Vehicle`, `GroundSampler`, `Solids`, `TerrainGen`, `WorldWeather`, `VehicleSelect`.
 

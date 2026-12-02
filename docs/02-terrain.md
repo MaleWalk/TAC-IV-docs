@@ -40,7 +40,7 @@ TerrainGen.Height(mapX, mapZ, t.settings);   // works anywhere, also inside Burs
 **To use your own land:** change `TerrainGen.BaseHeight`. Everything else follows it. For a real-world height map, return the value from your data there.
 
 ## Main settings
-- `firstRange` (400): how far the finest detail reaches. Higher = sharper and slower.
+- `firstRange` (560): how far the finest detail reaches. Higher = sharper and slower.
 - `tileSlots` (512): how many tiles stay in memory.
 - `settings`: seed, sea level, sizes of continents, mountains and hills.
 

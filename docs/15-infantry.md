@@ -38,7 +38,7 @@ Battle.Instance.Alive(2);        // enemies left
 On `Battle`: `friendlySquads`, `enemySquads`, `squadSize`, `waveDelay`.
 
 ## What can be improved
-- Real animated models. Soldiers are made of capsules and boxes.
+- Recorded animations. The body is detailed, but the script moves it in stiff parts.
 - Finding the way around large buildings. They now turn until the way is clear.
 - Using cover, grenades, medics, squad orders.
 - Getting in and out of vehicles.

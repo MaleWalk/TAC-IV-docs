@@ -7,7 +7,7 @@ Keys: arrows = pitch and roll, A/D = yaw, W/S = throttle.
 
 ## Scripts
 - `Aircraft/SimpleAircraft.cs`: flight
-- `Aircraft/AircraftModel.cs`: the shape
+- `Aircraft/AircraftModel.cs`: the shape, a twin-engine jet made with `MeshMaker`
 
 Needs: `Vehicle`, `CDLODTerrain`, `TerrainGen`, `Towns`, `Solids`, `VehicleSelect`.
 

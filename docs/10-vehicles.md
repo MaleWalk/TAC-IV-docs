@@ -9,7 +9,9 @@
 | `Vehicle.cs` | The base class |
 | `VehicleSelect.cs` | The choosing menu (R) with picture cards, placing and swapping vehicles |
 | `VehicleIcons.cs`, `VehicleIcon.shader` | Draws the side view of each vehicle for its card |
-| `VehicleModels.cs` | Simple shapes built in code |
+| `MeshMaker.cs` | Tools to build detailed shapes in code |
+| `LandModels.cs`, `ShipModels.cs` | The truck, tank and ships, made with `MeshMaker` |
+| `VehicleModels.cs` | Puts the shapes and materials on the vehicles |
 | `GroundSampler.cs` | Exact ground height and slope under wheels and feet |
 | `Solids.cs` | Walls of buildings |
 

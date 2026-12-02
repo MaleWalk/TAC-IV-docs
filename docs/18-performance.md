@@ -46,8 +46,11 @@ VR is **not** built yet. These changes make room for it.
 - **Taiwan** took 8.5–13 ms per frame at 1564 × 1063 in the Unity editor, measured in the mountains and above Taipei (45,000 houses drawn). The table at the top was not measured again.
 - Houses have three shapes: full up to 750 m, box with shadow to about 1.4 km, then a plain box. Small ones disappear first.
 
+- **Temporal AA** (high) replaced SMAA. Flashing pixels above a city at 500 m fell from 4.2 % to 0.08 %, with no measured extra frame time. At 25 m it only fell from 9.1 % to 6.2 %.
+- **City buildings in Taiwan** are picked on the graphics card every frame, up to 92,000 in the list. They shrink away instead of popping.
+- Over Taipei: 7.5–11.5 ms. Driving at night: about 9 ms. Jet at night: 8 ms. The frame where the world moves back to zero takes about 52 ms.
+
 ## More that could be saved
 - Four shadow layers: draw each tree only where needed.
 - Ocean: 28 waves per pixel → textures.
 - Foveated rendering: fewer pixels at the edge of each eye.
-- Replace SMAA by MSAA or TAA after testing.

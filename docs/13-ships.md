@@ -7,6 +7,7 @@ Keys: W/S = throttle (stays where you leave it), A/D = rudder, X = stop.
 
 ## Scripts
 - `Vehicles/Ship.cs`
+- `Vehicles/ShipModels.cs`: shapes of the patrol boat, frigate and their guns, made with `MeshMaker`
 
 Needs: `Vehicle` and `Ocean`. Through `Vehicle` it also asks `CDLODTerrain` for water level and depth.
 
