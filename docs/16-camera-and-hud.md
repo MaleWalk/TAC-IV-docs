@@ -2,11 +2,12 @@
 
 ## What it does
 - **Chase camera:** follows the vehicle. The mouse aims turret guns. Scroll = zoom, C = driver view.
-- **HUD:** speed and other numbers, weapon, aiming circle, friend marks and a small map of the world.
+- **HUD:** speed and other numbers, weapon, aiming circle, friend marks and a small map of the world (on the Taiwan map: of Taiwan, with motorways in orange).
 
 ## Scripts
 - `Aircraft/ChaseCamera.cs`
 - `Vehicles/VehicleHud.cs`
+- `Vehicles/Sights.cs`: crosshairs, scopes and gunner sights
 - `Terrain/Scripts/FlyCamera.cs`: free camera for looking around
 
 ## Use it elsewhere

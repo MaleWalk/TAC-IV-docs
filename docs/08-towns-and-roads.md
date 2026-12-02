@@ -1,5 +1,7 @@
 # Towns, roads and power lines
 
+This is about the made-up world. For the real one, see [Taiwan map](20-taiwan-map.md).
+
 ## What it does
 Plans the whole map once at start: 469 towns, 462 main roads (4884 km), 977 bridges, 166,000 buildings and the power lines between towns. The same seed always gives the same result. Planning uses worker threads.
 

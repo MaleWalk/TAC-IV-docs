@@ -41,6 +41,11 @@ VR is **not** built yet. These changes make room for it.
 - Replace IMGUI menus and HUD.
 - MSAA and depth priming do not work together in URP. Choose one.
 
+## Since then
+- **Bounced light** replaced ambient occlusion and costs about the same. See [Realtime bounced light](19-realtime-gi.md).
+- **Taiwan** took 8.5–13 ms per frame at 1564 × 1063 in the Unity editor, measured in the mountains and above Taipei (45,000 houses drawn). The table at the top was not measured again.
+- Houses have three shapes: full up to 750 m, box with shadow to about 1.4 km, then a plain box. Small ones disappear first.
+
 ## More that could be saved
 - Four shadow layers: draw each tree only where needed.
 - Ocean: 28 waves per pixel → textures.

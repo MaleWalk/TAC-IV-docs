@@ -1,6 +1,6 @@
-# Test Terrain: how the systems work
+# TAC-IV: how the systems work
 
-Documents for a Unity combat simulator. The world is 524 km wide. You can fly, drive, sail or walk through it.
+Documents for TAC-IV, a Unity combat simulator (it was called Test Terrain before). The world is 524 km wide: a made-up one, or the real Taiwan. You can fly, drive, sail or walk through it.
 
 Each document covers one system and answers four questions:
 
@@ -9,7 +9,7 @@ Each document covers one system and answers four questions:
 3. How do I use it in another project?
 4. What can be improved?
 
-The Unity project itself is here: **https://github.com/MaleWalk/test-terrain**
+The Unity project itself is here: **https://github.com/MaleWalk/TAC-IV**
 
 File paths such as `Terrain/Scripts/Ocean.cs` are inside the project's `Assets` folder.
 
@@ -43,6 +43,8 @@ File paths such as `Terrain/Scripts/Ocean.cs` are inside the project's `Assets` 
 | [Soldier, infantry and battle](docs/15-infantry.md) | Needs guns and the terrain |
 | [Camera and screen display](docs/16-camera-and-hud.md) | Medium |
 | [Scene builder](docs/17-scene-builder.md) | Copy it as an example |
+| [Realtime bounced light](docs/19-realtime-gi.md) | Medium. Two files and one line per shader |
+| [Taiwan map](docs/20-taiwan-map.md) | Needs the terrain. Python tools: yes |
 | [Speed and VR](docs/18-performance.md) | Read before changing graphics |
 
 "Medium" means you must replace a few lines that use other systems. Each document lists those lines.

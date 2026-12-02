@@ -38,6 +38,9 @@ GameFlow.Instance.Play()   // start loading
 GameFlow.Instance.Travel(3)   // go to vehicle 3 behind a loading screen
 ```
 
+## Two maps
+The main menu has **Map** (Taiwan or the made-up world) and **Start in** (a city). `GameFlow.Map` and `GameFlow.City` hold the choice. Changing the map after loading loads the scene again.
+
 ## What can be improved
 - The menu uses IMGUI, Unity's old interface. **It will not work in VR.** Use a world-space canvas or UI Toolkit there.
 - Gamepad support, key changing, graphics settings, other languages.

@@ -9,7 +9,7 @@ Keys: WASD, mouse, Shift = run, Ctrl = crouch, Space = jump, 1–4 = weapon, R =
 
 ## Scripts
 All are in `Vehicles`.
-- `Soldier.cs`, `SoldierModel.cs`
+- `Soldier.cs`, `SoldierModel.cs`, `GunModel.cs` (gun and arms you see)
 - `Infantry.cs`
 - `Battle.cs`
 

@@ -7,7 +7,8 @@
 | File | Job |
 |---|---|
 | `Vehicle.cs` | The base class |
-| `VehicleSelect.cs` | The choosing menu (R), placing and swapping vehicles |
+| `VehicleSelect.cs` | The choosing menu (R) with picture cards, placing and swapping vehicles |
+| `VehicleIcons.cs`, `VehicleIcon.shader` | Draws the side view of each vehicle for its card |
 | `VehicleModels.cs` | Simple shapes built in code |
 | `GroundSampler.cs` | Exact ground height and slope under wheels and feet |
 | `Solids.cs` | Walls of buildings |
@@ -40,6 +41,9 @@ public class Hovercraft : Vehicle
 ```
 
 Add it to `VehicleSelect.vehicles`.
+
+## Icons
+`VehicleIcons.Make(vehicle, material)` draws the real model from the side into a transparent picture. It runs once when the game starts, so a new vehicle gets an icon by itself. If the model is only built when first used, override `BuildForPicture()` to build it early.
 
 ## Use it elsewhere
 - `GroundSampler` needs `TerrainGen`, `Towns`, `CDLODTerrain` and `FloatingOrigin`. On another terrain, replace `Corner` with your height, and remove the small bumps in `At`.

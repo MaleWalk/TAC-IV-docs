@@ -7,12 +7,20 @@ Every bullet is a real moving point that falls with gravity and adds the shooter
 
 | File | Job |
 |---|---|
+| `GunModel.cs` | Detailed hand guns with moving parts, arms and reload animation |
+| `Sights.cs` | Scope, red dot and gunner sight pictures on screen |
 | `Guns.cs` | `Weapon` (numbers), `Trigger` (rounds and reload), `Guns` (bullets and effects) |
 | `GunTurret.cs` | Turns and lifts a barrel towards a point, at limited speed |
 | `VehicleGun.cs` | Connects mouse, camera and turret on a vehicle |
 | `Terrain/Shaders/Effects.shader` | Flashes, smoke, tracers |
 
 The scripts are in `Vehicles`.
+
+## Reloading and sights
+- Each hand gun has its own reload: magazine swap, belt change, bolt, or a new rocket. Parts move with `Trigger.Progress` (0 to 1), so the animation always takes as long as the reload.
+- `Trigger.Reload()` starts one, `Cancel()` stops it. Changing weapon stops it too.
+- Vehicle guns reload with **G**. The barrel lifts while loading, and the aim does not change.
+- Right mouse looks through the sight.
 
 ## Use it elsewhere
 

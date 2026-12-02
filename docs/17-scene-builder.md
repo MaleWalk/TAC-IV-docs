@@ -17,7 +17,7 @@ It is the best list of how everything connects. Copy the lines for the system yo
 | Shadow map | 4096, four layers, 1200 m |
 | Soft shadows | medium |
 | Depth priming | forced |
-| Ambient occlusion | from depth, half size |
+| Ambient occlusion | from depth, half size. Off while bounced light is on |
 | Bloom | quarter size |
 | Far clip plane | 90 km |
 
