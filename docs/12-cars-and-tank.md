@@ -33,5 +33,9 @@ An AI driver can use `SetControls(go, turn, brake)`.
 - `TankTracks` assumes one tank shape. The number of wheels is fixed.
 
 ## Sports car
-- Shape: `Vehicles/SportsCarModel.cs`. Change the tables at the top (width, height, roof) to change the body.
+- Everything is in `Assets/SportsCar`: model with a full inside, materials, scripts and a demo scene. It also works alone in other projects.
+- Made by `Vehicles/Editor/SportsCarBody.cs`, `SportsCarCabin.cs` and `SportsCarBuilder.cs`. After a change: Tools > Sports Car > Build Model, then Tools > Terrain > Rebuild Combat Sim Scene.
+- Package for other projects: Tools > Sports Car > Export Package.
+- Gears: `SportsCarGearbox.cs`. Keys in this game: 1-6, 7 = reverse, 0 = neutral, E/Q = up/down, G = automatic.
+- Moving parts (steering wheel, stick, pedals, needles): `SportsCarParts.cs`.
 - `Vehicle.invincible`: no damage. A car with it goes back to land when it falls into deep water.
