@@ -45,6 +45,7 @@ File paths such as `Terrain/Scripts/Ocean.cs` are inside the project's `Assets` 
 | [Scene builder](docs/17-scene-builder.md) | Copy it as an example |
 | [Realtime bounced light](docs/19-realtime-gi.md) | Medium. Two files and one line per shader |
 | [Taiwan map](docs/20-taiwan-map.md) | Needs the terrain. Python tools: yes |
+| [Breaking buildings](docs/21-destruction.md) | Needs towns and guns |
 | [Speed and VR](docs/18-performance.md) | Read before changing graphics |
 
 "Medium" means you must replace a few lines that use other systems. Each document lists those lines.

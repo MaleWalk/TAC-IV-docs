@@ -15,8 +15,29 @@ Draws 524 km × 524 km of ground. Detail is 1 m up close and lower further away.
 | `CDLODTerrain.shader` | Ground colour, shadows, roads |
 | `CDLODHeight.hlsl` | Reads the height in any shader |
 | `Biome.hlsl` | Colours of deserts, grassland, snow and so on |
+| `GroundTextures.hlsl` | Photos of grass, soil, stones, rock, sand and snow on the ground |
+| `Ground.cs` | Fast answers about ground height and buildings, many times per frame (Burst) |
+| `RockMeshes.cs` | Rock shapes made in code |
+| `RockPlace.compute` | Places rocks around the camera, on the graphics card |
+| `RockRenderer.cs`, `Rocks.shader` | Draw the rocks |
 
 All are in `Terrain/Scripts` and `Terrain/Shaders`. It also uses `FloatingOrigin`, `Rivers`, `Towns`, `TownBuilder` and `WorldWeather`.
+
+## How the ground looks
+- **Photos.** 14 ground photos from Poly Haven (free to use for anything, CC0): grass, dry grass, mud with leaves, field soil, pebbles, river rocks, two kinds of cliff, mossy rock, sand, snow, asphalt, concrete and forest floor. `Tools/Textures/get.py` downloads them. `Tools/Textures/pack.py` packs them into two pictures in `Terrain/Textures`: one for colour, one for shape (bumps and height).
+- **No visible repeating.** Two copies of each photo are moved by different amounts and mixed by slow noise. Further away, the same photo is shown eight times bigger, so the ground still has detail.
+- **Steep ground** shows rock seen from the side, with layers. On high mountains the layers are bent and broken, so they do not form straight stripes.
+- **Where layers meet** (grass on soil, sand on rock), the high parts of both stick out, like on real ground.
+- **Rocks.** `RockPlace.compute` scatters rocks in river beds, on and below cliffs, on rocky shores, in high mountains, and a few in woods. Never on roads. There are four rings around the camera:
+
+| Spacing | Reaches | Rock size |
+|---|---|---|
+| 0.5 m | 22 m | 7–20 cm |
+| 1 m | 47 m | 16–55 cm |
+| 4 m | 190 m | 0.5–1.5 m |
+| 16 m | 820 m | 1.4–4.2 m |
+
+Each rock sinks into the ground before it disappears, so nothing pops. Rocks cost about 0.1 ms on an RTX 3070.
 
 ## Use it elsewhere
 1. Copy the whole `Terrain` folder. This is the safest way.
@@ -50,7 +71,7 @@ TerrainGen.Height(mapX, mapZ, t.settings);   // works anywhere, also inside Burs
 - The ground has one height per point: no caves or overhangs.
 
 ## What can be improved
-- Real textures up close. All colour now comes from noise.
+- More ground photos: there are 14 now, so some places look alike.
 - Stronger erosion, cliffs and lakes.
 - Colliders near the player, so normal Unity physics works.
 - Save finished tiles to disk for a faster start.

@@ -48,7 +48,39 @@ VR is **not** built yet. These changes make room for it.
 
 - **Temporal AA** (high) replaced SMAA. Flashing pixels above a city at 500 m fell from 4.2 % to 0.08 %, with no measured extra frame time. At 25 m it only fell from 9.1 % to 6.2 %.
 - **City buildings in Taiwan** are picked on the graphics card every frame, up to 92,000 in the list. They shrink away instead of popping.
-- Over Taipei: 7.5–11.5 ms. Driving at night: about 9 ms. Jet at night: 8 ms. The frame where the world moves back to zero takes about 52 ms.
+- Over Taipei: 7.5–11.5 ms. Driving at night: about 9 ms. Jet at night: 8 ms. The frame where the world moves back to zero took about 52 ms then. It is fixed now (see below).
+
+## Stutter and flicker (December 2026)
+Measured in the Unity editor at 2560 × 1200 on an RTX 3070, without the profiler.
+
+**Smooth play.** No frame took over 25 ms:
+
+| Test, 20–24 seconds each | Usual frame | Slowest frame |
+|---|---|---|
+| Jet low over Taipei | 7.5 ms | 11.3 ms |
+| Jet high | 7.0 ms | 11.2 ms |
+| Car at 160 km/h through Taipei | 7.7 ms | 9.1 ms |
+| Soldier in a battle | 7.2 ms | 9.6 ms |
+| Tank firing, bombs falling | 7.7 ms | 9.3 ms |
+| Opening map, stats, weather | 8.0 ms | 9.3 ms |
+| Patrol boat, bombs and shells in the water | 6.6 ms | 7.6 ms |
+
+**What fixed the stutter:**
+- `WarmUp.cs` gets all the game's code ready during the loading screen. Before, each piece of code was prepared the first time it ran, which caused small hitches.
+- `HudDraw.cs` draws the whole screen display in one go. Unity's own GUI text cost 1–2 ms per frame and left garbage for the garbage collector.
+- `Ground.cs` answers questions about ground height and buildings in about a millionth of a second each (Burst).
+- `TreeHiding.cs` skips trees hidden behind buildings, hills and other trees.
+- Soldier models are built one by one while you choose a vehicle, and old ones are reused, so new soldiers do not cause a hitch.
+- Moving the world back to zero now takes 0.1–2 ms instead of about 52 ms.
+
+**Flicker test.** Each view was held still with time stopped, then turned very slowly (half a pixel per frame):
+- Still: fewer than 0.2 % of the pixels changed by more than a little between frames.
+- Turning: the only changes that came and went were leaves moving in the wind, rain, and the edges of moving things.
+- One real fault was found and fixed: when the world moved back to zero, the whole picture shimmered for one frame. Edge smoothing (TAA) thought the camera had jumped 4 km (see [Floating origin](01-floating-origin.md)).
+
+**Still open:**
+- In some test runs, single slow frames (40 ms to 0.5 s) appeared in different places each time: switching weather, vehicles or time of day, and flying fast over the mountains at 450 m/s. They never came back in the same place. When profiled, most of the time was the Unity editor's own work or waiting for the graphics card, not the game's code. Other programs were open during these runs. A test in a built game would settle it.
+- The first time each shader is used after it has been changed, the editor prepares it, which can cause a short hitch. A built game prepares all shaders in advance.
 
 ## More that could be saved
 - Four shadow layers: draw each tree only where needed.

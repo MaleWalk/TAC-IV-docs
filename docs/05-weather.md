@@ -30,6 +30,13 @@ Bad weather still hides the distance until you climb above the clouds.
 
 `WorldWeather` needs `CDLODTerrain`, `FloatingOrigin`, `Ocean`, `TerrainGen` and `CloudRenderer`. `VehicleSelect` must exist in the project, but not in the scene.
 
+## Picture effects
+`PictureEffects.cs` sits on the **Picture Settings** object, next to the picture settings file `Terrain/Picture.asset`.
+
+- **Sun rays and lens flare.** When the sun is on screen, rays of light spread from it past hills and trees, with a small lens flare (`SunRays.shader`).
+- **Eyes that adjust.** The picture slowly gets brighter in dark places and darker in bright ones, by at most about half a stop, over about 1.3 seconds. `Exposure.compute` measures how bright the picture is.
+- **Picture settings** (set by the scene builder): glow around very bright things (bloom), slightly lower brightness and more contrast, a little warmth in the light and coolness in the shade, and slightly darker corners.
+
 ## Use it elsewhere
 1. Copy the files above.
 2. Set the camera, the sun (a directional light), the cloud component and the materials for rain and lightning.
@@ -60,7 +67,6 @@ float grip = WorldWeather.Instance.Grip;                     // slippery ground
 Extra sight = `climbSight × √(height − 20 m)`.
 
 ## What can be improved
-- Time of day. The sun does not move and there is no night.
 - Fog that fills valleys. Fog now depends only on distance.
 - From very high, cloud tops look a bit repeated, because the cloud pattern repeats every 4.8 km.
 - Clouds can look grainy when you move fast. Mixing several frames together would smooth this.

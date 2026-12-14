@@ -10,6 +10,7 @@ It moves:
 - all root objects in all loaded scenes (not `RectTransform` UI)
 - rigidbodies, with smoothing paused during the move
 - trails, world-space lines and world-space particles
+- what edge smoothing (TAA) remembers about the camera. Without this, the whole picture shimmers for one frame each time the world moves.
 
 ## Use it elsewhere
 1. Copy the file.
@@ -36,6 +37,7 @@ Do not mark objects as static for batching. Static batches cannot move.
 ## Limits
 - It only moves sideways (X and Z), not up.
 - The step must stay 4096 in this project, because waves and noise repeat at that size. If you use it without the terrain, you may change it.
+- Unity keeps the camera memory of edge smoothing hidden, so `MoveCameraMemory` finds it by name. If a Unity update renames it, this part quietly stops working. You would then see a one-frame shimmer at each move again.
 
 ## What can be improved
 - Finding every rigidbody, trail and particle system is slow in a crowded scene. A list that objects join themselves would be faster.

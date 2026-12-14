@@ -37,6 +37,12 @@ Battle.Instance.Alive(2);        // enemies left
 ## Settings
 On `Battle`: `friendlySquads`, `enemySquads`, `squadSize`, `waveDelay`.
 
+On `Infantry.cs`:
+- `SightOn`: how far soldiers see. 150 m for a person, more for vehicles, moving targets and gun flashes. Less when crouching, at night, in rain, fog and woods.
+- `FieldOfView`: how wide they see.
+- `NewBurst`: how badly they aim. Moving targets are harder to hit.
+- `Learn` and `Listen`: what they hear and remember.
+
 ## What can be improved
 - Recorded animations. The body is detailed, but the script moves it in stiff parts.
 - Finding the way around large buildings. They now turn until the way is clear.

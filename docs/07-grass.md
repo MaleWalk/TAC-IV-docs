@@ -6,7 +6,8 @@ Grass, ferns and flowers around the camera. The graphics card plants them again 
 ## Scripts and shaders
 - `GrassRenderer.cs`
 - `GrassPlace.compute`: decides where each tuft grows
-- `Grass.shader`: builds each blade
+- `Grass.shader`: builds each blade up close, and cards with a grass picture farther away
+- `PlantTextures.cs`: paints the pictures (shared with trees)
 
 Needs: `CDLODTerrain`, the terrain's height texture, `Roads.hlsl`, `WorldWeather`.
 
@@ -23,7 +24,10 @@ In `GrassRenderer.cs`, replace `CDLODTerrain.Instance.GroundHeight(c)`.
 ## Settings
 - `density` (0–1)
 - Number of tufts and blades: constants at the top of `GrassRenderer.cs`
-- Three rings: 0.25 m, 0.5 m and 1 m between tufts
+- Four grids, one on top of another: 0.125 m, 0.25 m, 0.5 m and 1 m between tufts. They reach 16, 32, 64 and 127 m. Each tuft has its own distance where it sinks into the ground, so no edge is seen
+- Between 12 and 21 m (ferns and flowers: 19 to 28 m) a tuft changes from blades to a picture: the picture grows first, then the blades go
+- Far grass slowly takes the colour of the ground
+- In towns, `Paved` in `Biome.hlsl` decides what is lawn and what is paved. The ground uses it too
 
 ## What can be improved
 - Grass that bends away from people and wheels.

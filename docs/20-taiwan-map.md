@@ -10,15 +10,18 @@ The real Taiwan at true size (1 : 1). In the main menu choose **Map: Taiwan** an
 | Buildings | 568,000 real outlines, and 2.39 million filled in |
 | Rivers | 3,158 pieces, with width from satellite pictures |
 | Motorway signs | 1,250, with real exit numbers and names in Chinese and English |
+| Power lines | 33,170 towers and poles, 32,634 spans of wire |
 | Loading | about 5 seconds |
-| Files | 92 MB |
+| Files | 96 MB |
 
 ## What is real and what is guessed
 
 | Thing | Source |
 |---|---|
 | Land height | Real. One point every 32 m, smoothed between |
-| Forest and built-up land | Real, from satellite |
+| What covers the land | Real, from satellite, in 16 m squares: trees, bushes, grass, fields, built-up, bare, snow, water, wetland, mangroves |
+| Stony river beds | Real width, from satellite |
+| Power lines | Real routes and towers. Tower and wire heights are usual values for each kind of line |
 | Road and building positions | Real |
 | Lanes, bridges, tunnels | Real where mapped, otherwise a usual value for that kind of road |
 | **Road and bridge heights** | **Worked out.** The map data has none. Slopes are limited, and bridges are lifted over what they cross |
@@ -33,8 +36,8 @@ Penghu, Green Island and Orchid Island are included. Kinmen and Matsu are outsid
 
 | File | Job |
 |---|---|
-| `TaiwanMap.cs` | Loads the files. Height and climate |
-| `RealRoads.cs` (`CityJob`) | Finds everything to draw near the camera, on another thread |
+| `TaiwanMap.cs` | Loads the files. Height, climate and power line towers |
+| `RealRoads.cs` (`CityJob`) | Finds everything to draw near the camera, on another thread, including towers and wires |
 | `Towns.cs` | Shapes land under roads. `Deck` picks the right level on bridges and in tunnels |
 | `Rivers.cs` | Cuts real rivers |
 | `TownRenderer.cs`, `StructureMeshes.cs` | Draw bridges, pillars, barriers, rails, lamps, signs, tunnels, houses |
@@ -59,7 +62,14 @@ Data: `Assets/StreamingAssets/Taiwan`.
 - The glow can be seen to about 22 km. Far away fewer lamps are drawn, but those are brighter.
 - Near the camera, lamps are sorted into squares of 32 m. `LampLight` adds up those in one square. This needs no Unity lights.
 - The 10 nearest lamps are also real spot lights, so they light up vehicles and soldiers.
+- Lamps stand on the pavement beside the road, never in the road.
 - The made-up world has no street lamps.
+
+## Power lines
+- Six kinds, each with its own tower: 345 kV, 161 kV and 69 kV steel towers, steel tubes, street poles, and frames at substations.
+- Towers stand on the ground, and beside roads instead of on them.
+- The wires hang in a curve, high enough above the ground.
+- Wires are drawn so thin lines never flicker (`Wires.shader`).
 
 ## Make the data again
 Python with `numpy scipy numba rasterio osmium pillow`. Put the downloads in `dl/` beside the scripts:
@@ -72,9 +82,12 @@ python parse.py dl/taiwan.osm.pbf     # read OpenStreetMap
 python heights.py                     # land and sea floor
 python roads.py                       # road heights, bridges, barriers
 python pack.py                        # write the game files
+python cover.py dl . ../../Assets/StreamingAssets/Taiwan          # what covers the land
+python riverbeds.py dl ../../Assets/StreamingAssets/Taiwan        # width of stony river beds (after pack.py)
+python power.py dl/taiwan.osm.pbf h32.npy ../../Assets/StreamingAssets/Taiwan/power.bin   # power lines
 ```
 
-`pack.py` writes into `Assets/StreamingAssets/Taiwan`. It uses the Windows font Microsoft JhengHei for the signs.
+`pack.py` writes into `Assets/StreamingAssets/Taiwan`. It uses the Windows font Microsoft JhengHei for the signs. `heights.py` leaves `h32.npy` and `sea.npy` in the folder; `cover.py` and `power.py` need them.
 
 ## Make another country
 1. In `geo.py`, change the projection centre. The map is 524 km wide.
@@ -99,7 +112,7 @@ bool found = Solids.NearestRoad(here, 15000, out var map, out float heading);
 - Some steep minor roads: up to 89 % in a few places.
 - Every building is a box. Taipei 101 is a stack of boxes.
 - Street markings inside junctions are missing: no crosswalks, arrows or scooter boxes.
-- No railways, MRT, airports, harbour walls or power lines yet.
+- No railways, MRT, airports or harbour walls yet.
 - Houses further than 22 km away (less in fog) are not drawn.
 - Near the ground some small edges still shimmer.
 - Native memory for the map is about 0.6 GB (calculated, not measured).

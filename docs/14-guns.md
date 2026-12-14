@@ -12,9 +12,16 @@ Every bullet is a real moving point that falls with gravity and adds the shooter
 | `Guns.cs` | `Weapon` (numbers), `Trigger` (rounds and reload), `Guns` (bullets and effects) |
 | `GunTurret.cs` | Turns and lifts a barrel towards a point, at limited speed |
 | `VehicleGun.cs` | Connects mouse, camera and turret on a vehicle |
-| `Terrain/Shaders/Effects.shader` | Flashes, smoke, tracers |
+| `Terrain/Shaders/Effects.shader` | Flashes, smoke, tracers, water spray |
 
 The scripts are in `Vehicles`.
+
+## Hitting water
+- **Bombs and shells** throw up a white column of water (about 70 m for a Mk 82, less for a shell). Thin jets of water fall back as drops. Mist rolls out along the water, and a ring of foam stays for about a minute. Small shells make little mist.
+- **Bullets** make a small spurt and a little ring of foam.
+- **Aircraft** that crash into land or water explode.
+- Spray and mist fade out softly at the water line. Each puff has a `floor` height for this, so the water surface does not cut it in a hard line.
+- Falling drops are drawn as long as the distance they move in a moment. So at the top of their flight they are round drops, not lines.
 
 ## Reloading and sights
 - Each hand gun has its own reload: magazine swap, belt change, bolt, or a new rocket. Parts move with `Trigger.Progress` (0 to 1), so the animation always takes as long as the reload.

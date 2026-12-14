@@ -18,7 +18,13 @@ It is the best list of how everything connects. Copy the lines for the system yo
 | Soft shadows | medium |
 | Depth priming | forced |
 | Ambient occlusion | from depth, half size. Off while bounced light is on |
-| Bloom | quarter size |
+| Edge smoothing | Temporal AA, high |
+| Bloom | quarter size, starts at brightness 1, strength 0.3 |
+| Tone mapping | Neutral |
+| Brightness and contrast | −0.18 stops, contrast +20 |
+| Light and shade | light a little warm, shade a little cool |
+| Dark corners | 0.2 |
+| Picture effects | adds `PictureEffects` (sun rays, eyes that adjust) |
 | Far clip plane | 90 km |
 
 ## What can be improved

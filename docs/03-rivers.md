@@ -7,8 +7,16 @@ Finds where water would run from every place to the sea. The largest flows becom
 - `Rivers.cs`: finds the rivers and shapes the land (Burst jobs)
 - `RiverRenderer.cs`: draws the water near the camera
 - `River.shader`: moving ripples, depth colour, foam in rapids
+- `Rivers.hlsl`: what every shader knows about rivers: where they are, how deep, what colour
 
 Needs: `TerrainGen`, `WorldLoader`, `FloatingOrigin`, `WorldWeather`.
+
+## How the water looks
+- Clear and blue-green in the mountains. Muddy and green in the lowlands.
+- You see the bottom through shallow water. Deep water is darker.
+- On fast, steep water the ripples stretch along the flow, and foam forms. The foam uses the same lace as the sea (see [Ocean](04-ocean.md)), so it looks the same near and far.
+- Each river has a bed of stones and sand beside the water. In Taiwan its width comes from satellite pictures (`riverbeds.bin`). Rocks lie in the bed (see [Terrain](02-terrain.md)).
+- Near the camera the water is its own surface. Further away the ground shader paints it.
 
 ## Use it elsewhere
 The land part works together with `TerrainGen`:
