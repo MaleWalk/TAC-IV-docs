@@ -6,7 +6,7 @@ Draws a sea that follows the camera, out to 62 km. The 12 biggest waves (180 m d
 - **Sun on the water.** The sun's mirror image is much brighter than anything around it, so it glows. Waves too small to see spread it into a wide, glittering path.
 - **Light through the waves.** When you look towards the sun, the tops of the waves glow green-blue.
 - **White caps.** In a strong wind, foam forms where waves get steep and fold over. It stays a few seconds after the wave has passed.
-- **Wakes.** Ships leave white water behind them, and two bow waves in a V shape. The bow waves really lift the water. The white water slowly turns into a long, lighter streak that fades.
+- **Wakes.** Ships leave churned white water behind them, and two bow waves in a V shape. The bow waves really lift the water. White water also runs along both sides of the hull, thickest at the bow and the stern. The white water slowly turns into a long, lighter streak that fades. Close up, wakes are sharp (25 cm a pixel). Fast ships throw spray from the bow; see [Ships](13-ships.md).
 - **Splashes.** Bombs and shells throw up a column of water. Drops fall back, mist rolls out over the water, a ring wave runs out, and a ring of foam stays for about a minute. Up close the spray is lit like round puffs, with a lumpy edge. Bullets make small spurts. See [Guns](14-guns.md).
 - **Foam drifts.** Sea foam drifts slowly with the wind. On rivers, foam from wakes and splashes floats away with the current.
 
@@ -17,9 +17,9 @@ Draws a sea that follows the camera, out to 62 km. The 12 biggest waves (180 m d
 | `Ocean.cs` | The 12 big waves, the wind, and runs the FFT. `WaveHeight` for things that float |
 | `Resources/OceanWaves.compute` | The FFT: makes the small waves in two textures that repeat every 64 m and every 8 m |
 | `Ocean.shader` | Colour, reflection, sun, foam |
-| `SeaFoam.cs` | Remembers wakes, bow waves and blast rings, and draws them into a map around the camera |
-| `Resources/SeaFoamMarks.shader` | Draws those marks, with ragged edges |
-| `SeaFoam.hlsl` | Reads the map. Also the lace pattern of foam, which rivers use too |
+| `SeaFoam.cs` | Remembers wakes, bow waves and blast rings, adds the white water along moving hulls, and draws it all into two maps around the camera |
+| `Resources/SeaFoamMarks.shader` | Draws those marks, with ragged edges and churned patches |
+| `SeaFoam.hlsl` | Reads the maps. Also the lace pattern of foam, which rivers use too |
 | `SurfaceTextures.cs` | Makes the ripple and foam textures in code at start |
 | `WorldHooks.cs` | `IWakeMaker`: anything that leaves a wake |
 
@@ -180,8 +180,14 @@ SeaFoam.Boats.Add(myBoat);                         // anything with IWakeMaker (
 - Everything that repeats (waves, textures, lace, noise) fits a whole number of times into 4096 m. So nothing jumps when the world moves back to zero.
 
 ## How foam works
-- Wakes and rings are kept as pieces: strips and round patches. Every frame they are drawn from above into a map around the camera (1024 × 1024 pixels). The map covers 2 km when the camera is low, and up to 8 km from high up.
-- The map holds three amounts. **Foam** is the white water. **Stirred water** stays longer and makes the sea a little lighter and rougher. **Lift** is how high bow waves and blast rings raise the water (up to 3 m). Lift moves the surface up and also tilts it, so the light shows the wave.
+- Wakes and rings are kept as pieces: strips and round patches. Every frame they are drawn from above into two maps:
+  - The **far map** (1024 × 1024 pixels) is around the camera. It covers 2 km when the camera is low, and up to 8 km from high up.
+  - The **near map** (2048 × 2048) covers 512 m where the camera looks, so 25 cm a pixel. It is used while the camera is less than 1.5 km above the sea. Towards its edges it fades into the far map. The water shader reads it with a smooth (cubic) filter, so foam edges close up show no pixel steps.
+- The maps hold three amounts. **Foam** is the white water. **Stirred water** stays longer and makes the sea a little lighter and rougher. **Lift** is how high bow waves and blast rings raise the water (up to 3 m). Lift moves the surface up and also tilts it, so the light shows the wave.
+- **Churned water** (the wake behind the stern, and the bands along the hull) is white in patches and streaks, with blue water between them. The streaks run along the ship's path and stay where they are on the water, so the hull slides past them. Small eddies (1 m and 50 cm) are drawn only in the near map; the far map gets their average.
+- **Along the hull.** While a ship moves, a band of white water is drawn along each side of its hull every frame, from the bow to just behind the stern, plus a round cushion of foam at the bow. It is not remembered: the wake behind the ship takes over.
+- **Ends of a strip.** Past its ends, a strip's foam fades out, and its raised water slopes down over several metres. Without this, the water in front of the bow would end in a step, which the sharp near map shows as a jagged wall.
+- Foam is lit by the waves under it, so it is brighter on the sunny side of a wave.
 - On rivers each piece drifts with the river's current (`Rivers.Current`), and the lace flows downstream like the river's own foam.
 - The foam texture is a lace of patches with holes. Every value from 0 to 1 is equally common in it. Where the lace is above `1 − amount`, the water is white, so `amount` is the share of white water. Far away the lace blurs, and the colour simply becomes that share. So foam looks equally bright near and far.
 
@@ -200,6 +206,17 @@ Measured on an RTX 3070 at 2560 × 1200 (whole frame on the graphics card, with 
 | 3 m above the water | 9.2 ms | 8.9 ms |
 | From above a ship's wake | 13.2 ms | 12.3 ms |
 
+The near foam map, the white water along hulls and the bow spray cost nothing measurable: the differences below are within the noise between runs. Frigate at full speed, whole frame:
+
+| View | Before | After |
+|---|---|---|
+| Behind the ship | 8.3 ms | 8.3 ms |
+| From the side, above | 10.0 ms | 9.9 ms |
+| The bow close up | 8.3 ms | 8.0 ms |
+| Along the hull | 8.1 ms | 7.9 ms |
+
+The near map takes 16 MB of video memory (the far map 4 MB).
+
 The Ocean Kit's demo (island, three boats) runs the whole frame in about 2 ms at 1920 × 1000.
 
 ## What can be improved
@@ -207,3 +224,7 @@ The Ocean Kit's demo (island, three boats) runs the whole frame in about 2 ms at
 - Ships float on the 12 big waves only. The FFT waves (a few centimetres to half a metre) are not felt.
 - Bow waves are one smooth ridge each. Real ones are a row of short crests, and there are also waves across the wake behind the stern.
 - The FFT textures repeat every 64 m and 8 m. From high up over a calm sea the pattern may show.
+- More than about 400 m in front of the camera, wakes come from the far map (2 m a pixel) and are softer.
+- The white water along the hull follows the ship's length and width, not its real hull shape.
+- Bow spray is particles: streaks, low foam and mist. Real spray comes off the bow as thin sheets of water that break up; a sheet mesh would look better close up.
+- The Ocean Kit does not have the near map, the white water along hulls or the bow spray yet.
