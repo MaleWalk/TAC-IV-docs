@@ -27,24 +27,150 @@ Draws a sea that follows the camera, out to 62 km. The 12 biggest waves (180 m d
 
 Needs: `CDLODTerrain` (sea level and sea bed), `FloatingOrigin` (step size), and the shared shader files `CDLODHeight.hlsl`, `Biome.hlsl`, `Atmosphere.hlsl`. The graphics card must run compute shaders; without them only the big waves are drawn.
 
-## Use it elsewhere
-**The easy way: the Ocean Kit.** `OceanKit.unitypackage` (made with **Tools > Packages > Export Ocean Kit**) is this ocean on its own, for any URP project. It has its own demo scene with an island, boats and bombs. It needs nothing else from this project: it reads the sun, sky and fog from URP, and the shore from a normal Unity Terrain. Its classes are in the `OceanKit` namespace, so it can sit next to this project's ocean. See `Assets/OceanKit/README.txt`.
+## Add it to your project, step by step
+There are two ways:
 
-With the terrain: add `Ocean`, set the camera and a material using `Custom/Ocean`.
+- **A. The Ocean Kit.** The sea on its own, for any URP project. Use this if you only want the ocean.
+- **B. With the terrain.** The ocean that comes in the TerrainWorld package, with real coasts and rivers.
 
-Make something float:
+Both can be in one project, but use only one ocean per scene. The kit's scripts are in the `OceanKit` namespace; the terrain's have no namespace. So if a project has both, write the kit's names in full (`OceanKit.Ocean`, `OceanKit.SeaFoam`, `OceanKit.IWakeMaker`). Otherwise `Ocean` means the terrain's ocean, even with `using OceanKit;`.
+
+### A. The Ocean Kit
+
+**You need:** Unity 6 with URP, and a graphics card with compute shaders (any DirectX 11/12, Vulkan or Metal card). It was tested in the editor with Unity 6000.4, URP 17.4 and Forward+. A standalone build has not been tested yet.
+
+#### 1. Make the package
+In this project, choose **Tools > Packages > Export Ocean Kit**. It saves `OceanKit.unitypackage` (about 1 MB) in the folder that holds the project folder.
+
+#### 2. Import it
+In your project, choose **Assets > Import Package > Custom Package…**, pick `OceanKit.unitypackage` and click **Import**. Everything goes into `Assets/OceanKit`. Wait until Unity has finished compiling.
+
+#### 3. Try the demo
+Open `OceanKit/Demo/OceanDemo.unity` and press **Play**. You should see an island, three boats with wakes, and the sun shining on the water.
+
+| Key | What it does |
+|---|---|
+| Right mouse | Look around |
+| W A S D, Q / E | Fly. Shift = faster |
+| Left click | A bomb where the mouse points |
+| Space | A small shell |
+| 1 / 2 / 3 | Calm, normal or rough sea |
+| Z / X | Turn the wind |
+| T | Time of day |
+
+#### 4. Add the sea to your scene
+1. Make an empty GameObject called `Ocean`. Its position does not matter: the sea follows the camera.
+2. Choose **Add Component > Scripts > OceanKit > Ocean**, or type "Ocean" in the search box.
+3. Fill in the fields:
+
+| Field | What to put |
+|---|---|
+| Cam | Your camera. Empty = the camera tagged `MainCamera` |
+| Material | `OceanKit/Materials/Ocean.mat`. Always set it (see the note below) |
+| Sea Level | Height of the calm sea in your scene |
+| Wind Direction | Where the waves go: 0 = towards +z, 90 = towards +x |
+| Roughness | 0 calm, 1 normal, 2 rough. You can change it while playing |
+| Small Waves | Leave it at 0.0004 |
+| Shore | Optional: a Unity Terrain (step 6) |
+| Sky Reflection | Leave it on, unless you have your own reflection probe |
+
+4. Select your camera. Under **Projection > Clipping Planes**, set **Far** to between 20 000 and 60 000. The sea reaches 62 km. With the default of 1 000, it ends in a hard line.
+
+**Note:** if Material is empty, the script makes its own material with `Shader.Find`. That works in the editor. In a build, the shader may be left out, because no material in the build uses it. Setting `Ocean.mat` avoids this.
+
+#### 5. Light, sky and glow
+The water reflects what is around it, so give it a sun and a sky. All of this is in **Window > Rendering > Lighting > Environment**.
+
+1. **Sun.** Add a Directional Light. URP uses the brightest one for the glare. Also choose it as **Sun Source**, so the sky reflection is made again when the sun moves.
+2. **Sky.** Set **Skybox Material**. `OceanKit/Demo/Sky.mat` is a good start.
+3. **Fog (optional).** Under **Other Settings**, tick **Fog**. Choose mode **Linear**, start 1 500, end 30 000. The far sea then fades into the sky.
+4. **Glow (optional, but the glare looks much better).** Tick **Post Processing** on the camera. Add a **Global Volume** and use `OceanKit/Demo/Look.asset` as its profile: it has bloom and ACES tone mapping. Keep **HDR** on in your URP asset. It is on by default.
+
+Press **Play**. You should see waves, a bright path of sun on the water, and white caps when Roughness is high.
+
+#### 6. A coast (optional)
+Use a Unity Terrain whose ground goes below **Sea Level** along the coast, so that it forms the sea bed. Drag the terrain into the **Shore** field. Near land, the water turns lighter and clearer, the waves get smaller, and foam runs along the beach. Away from the terrain, the sea is deep.
+
+#### 7. Boats and floating things
+**The quick way.** Make an empty object and place it at the waterline, in the middle of the boat. Put your boat model under it. Add **Boat** to the empty object and set Length, Width and Top Speed. The boat floats, rocks on the waves and leaves a wake with bow waves. Steer it from your own code with `throttle` and `rudder` (−1 to 1). No model yet? `Boat.MakeModel(length, width)` makes a simple hull.
+
+**Your own boat script.** Give it `IWakeMaker`, and put it in `SeaFoam.Boats` while it sails:
 
 ```csharp
-float y = Ocean.Instance.WaveHeight(position, waterDepth);
+using OceanKit;
+using UnityEngine;
+
+public class MyBoat : MonoBehaviour, IWakeMaker
+{
+    float speed;                          // your own code moves the boat and sets this
+
+    public float Length => 30f;           // metres, bow to stern
+    public float Width => 7f;             // metres
+    public float SpeedNow => speed;       // metres a second, forwards
+    public bool Aground => false;
+
+    void OnEnable() => SeaFoam.Boats.Add(this);
+    void OnDisable() => SeaFoam.Boats.Remove(this);
+}
 ```
 
-Leave a ring of foam and a ring wave:
+**Anything that floats:**
 
 ```csharp
-SeaFoam.Instance.Splash(position, startRadius, endRadius, seconds);
+float y = Ocean.Instance.WaveHeight(position);       // height of the water here
+Vector3 up = Ocean.Instance.WaveNormal(position);    // which way the water faces here
 ```
 
-Leave a wake: give your boat script `IWakeMaker` (length, width, speed) and add it to `SeaFoam.Boats` while it sails. `Ship` does this by itself.
+These use the 12 big waves, the same ones you see. The small waves are not felt.
+
+#### 8. Splashes
+1. Make an empty object, choose **Add Component > Scripts > OceanKit > SplashEffect**, and set **Spray** to `OceanKit/Materials/Spray.mat`. Without this object, `Spawn` makes one by itself, with the same build problem as in step 4.
+2. Where something hits the water, call one of these. The position should be on the water: use `WaveHeight` for its height.
+
+```csharp
+SplashEffect.Spawn(position, 1f);                  // a big bomb: column, jets, mist, foam ring and ring wave
+SplashEffect.Spawn(position, 0.15f);               // a shell
+SeaFoam.Instance.Splash(position, 3f, 15f, 40f);   // only the foam ring and ring wave: radius 3 m growing to 15 m, fading over 40 s
+```
+
+#### 9. A floating origin (only if your game has one)
+If your game moves the whole world back towards (0, 0, 0), move it in steps of 4096 m. Then call `Ocean.Instance.Shift(move)`. The waves stay in place, and the foam marks move with the world.
+
+#### 10. Make it yours
+On `Ocean.mat` you can change:
+- the **Shallow water**, **Deep water** and **Foam** colours,
+- **How far you see into the water**,
+- the **Brightness of the sun on the water**.
+
+#### If something is wrong
+
+| What you see | Why, and what to do |
+|---|---|
+| Pink water | The project does not use URP, or Unity is still compiling. The shaders work only in URP |
+| The sea ends in a line | The camera's Far clipping plane is too short. Set it to 20 000 or more |
+| Grey water with no glare | There is no Directional Light, or no skybox |
+| The glare does not glow | Post Processing is off on the camera, there is no Bloom, or HDR is off |
+| Only long, smooth waves | This graphics card has no compute shaders. The Console says so |
+| No wake behind a boat | It is not in `SeaFoam.Boats`, or `SpeedNow` is 0 |
+| The boat sits too high or too low | Its object is not at the waterline |
+| Water or splashes are missing only in a build | A material was left empty (steps 4 and 8) |
+
+### B. With the terrain
+The TerrainWorld package already has the ocean. First follow [Terrain: add it to your project](02-terrain.md#add-it-to-your-project-step-by-step). Then:
+
+1. **Sea level and coasts** come from the terrain: `settings.seaLevel` on `CDLODTerrain` (400 m in the made-up world). Shallow water, beaches and river mouths follow by themselves.
+2. **Order.** The Ocean object must be switched on after the terrain. `WorldStarter` does this if `CDLOD Terrain` is first in its **World** list.
+3. **Wind and roughness** come from the weather (`WorldWeather`). The weather needs the Ocean, so keep both in the scene.
+4. **Floating origin.** Nothing to do: the foam listens to `FloatingOrigin.Shifted` by itself.
+5. **Floating things, splashes and boats** work as in the kit, with two differences. The scripts have no namespace. There is no `SplashEffect` or `Boat`: the game makes splashes in `Guns.cs` and ships in `Ship.cs`.
+
+```csharp
+var t = CDLODTerrain.Instance;
+float depth = Mathf.Max(0f, t.WaterLevel(p) - t.GroundHeight(p));
+float y = Ocean.Instance.WaveHeight(p, depth);    // waves get smaller in shallow water
+SeaFoam.Instance.Splash(p, 3f, 15f, 40f);          // foam ring and ring wave
+SeaFoam.Boats.Add(myBoat);                         // anything with IWakeMaker (in WorldHooks.cs)
+```
 
 ## How the waves work
 - **Big waves** are added up one by one in the shader and in `WaveHeight`, so ships float on exactly what you see.

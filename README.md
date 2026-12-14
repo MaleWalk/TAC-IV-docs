@@ -61,6 +61,8 @@ Two parts come as Unity packages, each with a demo scene and a README. Make them
 
 Both need a graphics card with compute shaders. They were tested by importing them into new, empty URP projects.
 
+Step-by-step guides: [Terrain](docs/02-terrain.md#add-it-to-your-project-step-by-step) and [Ocean](docs/04-ocean.md#add-it-to-your-project-step-by-step).
+
 ## Three rules that apply everywhere
 
 **1. There are two kinds of position.** A *map* position is exact and goes from 0 to 524,288 m. A *Unity* position is close to zero, because the world moves around the player. Convert with `FloatingOrigin.Instance.ToMap(...)` and `ToLocal(...)`.
