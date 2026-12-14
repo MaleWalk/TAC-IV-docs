@@ -56,7 +56,7 @@ Two parts come as Unity packages, each with a demo scene and a README. Make them
 
 | Package | What is in it | Needs |
 |---|---|---|
-| `OceanKit.unitypackage` | The ocean alone: FFT waves, sun glare, foam, wakes, splashes, floating boats. Demo: an island with boats and bombs | URP |
+| `OceanKit.unitypackage` | The ocean alone: FFT waves, sun glare, foam, sharp wakes, splashes, floating boats with bow spray. Demo: an island with boats and bombs | URP |
 | `TerrainWorld.unitypackage` | The whole world without vehicles: ground, rivers, towns, trees, grass, rocks, sea, weather. Demo: fly around | URP, Burst, Collections, Mathematics, Input System |
 
 Both need a graphics card with compute shaders. They were tested by importing them into new, empty URP projects.

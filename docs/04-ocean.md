@@ -92,7 +92,7 @@ Press **Play**. You should see waves, a bright path of sun on the water, and whi
 Use a Unity Terrain whose ground goes below **Sea Level** along the coast, so that it forms the sea bed. Drag the terrain into the **Shore** field. Near land, the water turns lighter and clearer, the waves get smaller, and foam runs along the beach. Away from the terrain, the sea is deep.
 
 #### 7. Boats and floating things
-**The quick way.** Make an empty object and place it at the waterline, in the middle of the boat. Put your boat model under it. Add **Boat** to the empty object and set Length, Width and Top Speed. The boat floats, rocks on the waves and leaves a wake with bow waves. Steer it from your own code with `throttle` and `rudder` (−1 to 1). No model yet? `Boat.MakeModel(length, width)` makes a simple hull.
+**The quick way.** Make an empty object and place it at the waterline, in the middle of the boat. Put your boat model under it. Add **Boat** to the empty object and set Length, Width and Top Speed. The boat floats, rocks on the waves, and leaves a wake with bow waves and white water along its hull. At speed it throws spray off its bow; untick **Bow Spray** to stop that. Steer it from your own code with `throttle` and `rudder` (−1 to 1). No model yet? `Boat.MakeModel(length, width)` makes a simple hull.
 
 **Your own boat script.** Give it `IWakeMaker`, and put it in `SeaFoam.Boats` while it sails:
 
@@ -114,6 +114,8 @@ public class MyBoat : MonoBehaviour, IWakeMaker
 }
 ```
 
+The wake and the white water along the hull come by themselves. For bow spray, call `SplashEffect.BowSpray(at, thrown, carried, size, water)` many times a second while the boat is fast. The `BowSpray` method in `Boat.cs` shows how.
+
 **Anything that floats:**
 
 ```csharp
@@ -124,7 +126,7 @@ Vector3 up = Ocean.Instance.WaveNormal(position);    // which way the water face
 These use the 12 big waves, the same ones you see. The small waves are not felt.
 
 #### 8. Splashes
-1. Make an empty object, choose **Add Component > Scripts > OceanKit > SplashEffect**, and set **Spray** to `OceanKit/Materials/Spray.mat`. Without this object, `Spawn` makes one by itself, with the same build problem as in step 4.
+1. Make an empty object, choose **Add Component > Scripts > OceanKit > SplashEffect**, and set **Spray** to `OceanKit/Materials/Spray.mat`. Without this object, `Spawn` and the boats' bow spray make one by themselves, with the same build problem as in step 4.
 2. Where something hits the water, call one of these. The position should be on the water: use `WaveHeight` for its height.
 
 ```csharp
@@ -217,7 +219,7 @@ The near foam map, the white water along hulls and the bow spray cost nothing me
 
 The near map takes 16 MB of video memory (the far map 4 MB).
 
-The Ocean Kit's demo (island, three boats) runs the whole frame in about 2 ms at 1920 × 1000.
+The Ocean Kit's demo (island, three boats) runs the whole frame in about 2.1 ms at 1920 × 1000, about 0.1 ms more than before the near map and bow spray.
 
 ## What can be improved
 - An underwater view. The camera should stay above water.
@@ -227,4 +229,3 @@ The Ocean Kit's demo (island, three boats) runs the whole frame in about 2 ms at
 - More than about 400 m in front of the camera, wakes come from the far map (2 m a pixel) and are softer.
 - The white water along the hull follows the ship's length and width, not its real hull shape.
 - Bow spray is particles: streaks, low foam and mist. Real spray comes off the bow as thin sheets of water that break up; a sheet mesh would look better close up.
-- The Ocean Kit does not have the near map, the white water along hulls or the bow spray yet.
