@@ -27,9 +27,9 @@ File paths such as `Terrain/Scripts/Ocean.cs` are inside the project's `Assets` 
 | Document | Easy to reuse alone? |
 |---|---|
 | [Floating origin](docs/01-floating-origin.md) | **Yes.** One script, needs nothing else |
-| [Terrain](docs/02-terrain.md) | Medium. Several scripts that belong together |
+| [Terrain](docs/02-terrain.md) | **Yes: TerrainWorld package** (the whole world, no vehicles) |
 | [Rivers](docs/03-rivers.md) | Needs the terrain |
-| [Ocean](docs/04-ocean.md) | Medium. The waves are easy to take, the shore needs the terrain |
+| [Ocean](docs/04-ocean.md) | **Yes: Ocean Kit package** (works on its own). In the game it needs the terrain |
 | [Weather, sky, fog and clouds](docs/05-weather.md) | Medium |
 | [Trees](docs/06-trees.md) | Needs the terrain and weather |
 | [Grass](docs/07-grass.md) | Needs the terrain and weather |
@@ -49,6 +49,17 @@ File paths such as `Terrain/Scripts/Ocean.cs` are inside the project's `Assets` 
 | [Speed and VR](docs/18-performance.md) | Read before changing graphics |
 
 "Medium" means you must replace a few lines that use other systems. Each document lists those lines.
+
+## Ready-made packages
+
+Two parts come as Unity packages, each with a demo scene and a README. Make them in the project with **Tools > Packages**:
+
+| Package | What is in it | Needs |
+|---|---|---|
+| `OceanKit.unitypackage` | The ocean alone: FFT waves, sun glare, foam, wakes, splashes, floating boats. Demo: an island with boats and bombs | URP |
+| `TerrainWorld.unitypackage` | The whole world without vehicles: ground, rivers, towns, trees, grass, rocks, sea, weather. Demo: fly around | URP, Burst, Collections, Mathematics, Input System |
+
+Both need a graphics card with compute shaders. They were tested by importing them into new, empty URP projects.
 
 ## Three rules that apply everywhere
 

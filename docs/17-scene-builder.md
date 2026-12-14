@@ -6,8 +6,9 @@ Builds the whole game scene from code: camera, sun, terrain, weather, vehicles, 
 **Careful:** it replaces `Assets/Scenes/CombatSim.unity`. Changes made by hand in that scene are lost, so put them into the builder.
 
 ## Scripts
-- `Terrain/Editor/CombatSceneSetup.cs`: the game
-- `Terrain/Editor/TerrainSceneSetup.cs`: a small scene with terrain and a free camera. It is older and has no weather, so use the first one
+- `Vehicles/Editor/CombatSceneSetup.cs`: the game
+- `Terrain/Editor/TerrainSceneSetup.cs`: the world without vehicles and a free camera, in `Terrain/Demo/WorldDemo.unity` (menu **Tools > Terrain > Rebuild Demo Scene**). This is the demo of the TerrainWorld package. It does not change project settings
+- `Editor/PackageExport.cs`: makes the two packages, `OceanKit.unitypackage` and `TerrainWorld.unitypackage` (menu **Tools > Packages**)
 
 ## Use it elsewhere
 It is the best list of how everything connects. Copy the lines for the system you want. It also changes pipeline settings (`SetUpShadows`) and picture settings (`MakeVolume`):

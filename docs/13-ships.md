@@ -16,6 +16,8 @@ Needs: `Vehicle` and `Ocean`. Through `Vehicle` it also asks `CDLODTerrain` for 
 ## Use it elsewhere
 Copy `Ship.cs`, `Vehicle.cs` and `Ocean.cs`. Replace the depth test with a fixed depth if you have no sea bed. If you use other water, replace `Ocean.Instance.WaveHeight(...)`.
 
+The wake comes from `IWakeMaker` (in `WorldHooks.cs`): `Ship` has it and adds itself to `SeaFoam.Boats` while it is switched on. Any other boat script can do the same. The Ocean Kit has a simple floating `Boat` to start from.
+
 ## Settings
 `length`, `width`, `draught` (depth of the hull under water), `topSpeedKnots`, `speedUpTime`, `turnCircle`, `leanInTurns`.
 

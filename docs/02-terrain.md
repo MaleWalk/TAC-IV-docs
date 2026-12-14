@@ -40,7 +40,16 @@ All are in `Terrain/Scripts` and `Terrain/Shaders`. It also uses `FloatingOrigin
 Each rock sinks into the ground before it disappears, so nothing pops. Rocks cost about 0.1 ms on an RTX 3070.
 
 ## Use it elsewhere
-1. Copy the whole `Terrain` folder. This is the safest way.
+**The easy way: the TerrainWorld package.** In the project, **Tools > Packages > Export Terrain** makes `TerrainWorld.unitypackage`. It holds the whole `Terrain` folder: ground, rivers, towns, trees, grass, rocks, sea, weather. Import it into any URP project and open `Terrain/Demo/WorldDemo.unity`. See `Assets/Terrain/README.txt`.
+
+- The scripts have their own assembly (`TerrainWorld`). It allows unsafe code, so the new project needs no setting for that.
+- The folder does not use the vehicles. Your player, sounds, smoke and damage plug in through `WorldHooks`; boats through `IWakeMaker`. All are optional.
+- `WorldStarter` makes the world behind a loading text, then switches it on.
+- **Tools > Terrain > Rebuild Demo Scene** makes the demo scene again. **Tools > Terrain > Set Up URP For The World** sets longer shadows and HDR colour in your URP asset (only when you ask).
+- The Taiwan map is not in the package; its data is too large.
+
+By hand:
+1. Copy the whole `Terrain` folder.
 2. Make a material with the shader `Custom/CDLODTerrain`.
 3. Add `CDLODTerrain` to an object. Set the camera and material.
 4. Add `WorldWeather`, `CloudRenderer` and `Ocean` (see the [weather document](05-weather.md)).
